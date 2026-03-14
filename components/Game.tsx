@@ -92,18 +92,18 @@ export default function Game() {
     socket.emit("startGame");
   };
 
-  const handleResetGame = () => {
-    socket.emit("resetGame");
-    setJoined(false);
-    setName("");
-    setIsAdmin(false);
-  };
-
   const handleSubmitChoice = (e: React.FormEvent) => {
     e.preventDefault();
     if (savedBy && reason) {
       socket.emit("submitChoice", { savedBy, reason });
     }
+  };
+
+  const handleResetGame = () => {
+    socket.emit("resetGame");
+    setJoined(false);
+    setName("");
+    setIsAdmin(false);
   };
 
   if (!gameState) {
@@ -124,17 +124,26 @@ export default function Game() {
             <form onSubmit={handleJoin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-zinc-300">Select your name</Label>
-                <Select value={name} onValueChange={(val) => setName(val || "")} required>
+                <Select value={name} onValueChange={(val) => setName(val || "")}>
                   <SelectTrigger className="w-full bg-zinc-950 border-zinc-800 focus:ring-orange-500 text-zinc-100">
                     <SelectValue placeholder="Select your name" />
                   </SelectTrigger>
                   <SelectContent className="bg-zinc-950 border-zinc-800 text-zinc-100 max-h-[300px]">
-                    <SelectItem value="admin" className="text-orange-500 font-bold focus:bg-zinc-900 focus:text-orange-400 hover:bg-zinc-900 hover:text-orange-400 data-[highlighted]:bg-zinc-900 data-[highlighted]:text-orange-400">Host (Admin)</SelectItem>
                     {PREDEFINED_NAMES.map((n) => (
                       <SelectItem key={n} value={n} className="focus:bg-orange-900 focus:text-orange-400 hover:bg-orange-900 hover:text-orange-400 data-[highlighted]:bg-orange-900 data-[highlighted]:text-orange-400">{n}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                <div className="mt-4">
+                  <Label htmlFor="customName" className="text-xs text-zinc-400">Or enter a custom name:</Label>
+                  <Input
+                    id="customName"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter custom name"
+                    className="mt-1 bg-zinc-950 border-zinc-800 focus-visible:ring-orange-500 text-zinc-100"
+                  />
+                </div>
                 {joinError && <p className="text-red-500 text-sm mt-1">{joinError}</p>}
               </div>
               <Button type="submit" className="w-full bg-orange-600 hover:bg-orange-700 text-white" disabled={!name}>Join Game</Button>
